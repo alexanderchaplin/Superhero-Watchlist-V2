@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Watchlist">
+<meta name="theme-color" content="#161616">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Ultimate Superhero Movie Watchlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2ede2;
+    --ink:#161616;
+    --mcu:#c8102e;
+    --mcu-dim:#f7dfe1;
+    --dcu:#0057b8;
+    --dcu-dim:#dde8f8;
+    --sony:#0f9d8c;
+    --sony-dim:#dbf3ef;
+    --indie:#7b3fa0;
+    --indie-dim:#ece0f5;
+    --gold:#e0a72a;
+    --line:#161616;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size:14px 14px;
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    padding:28px 16px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  header.hero{
+    position:relative;
+    border:4px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:34px 28px 28px;
+    margin-bottom:26px;
+    box-shadow:8px 8px 0 var(--gold);
+    overflow:hidden;
+  }
+  header.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      linear-gradient(135deg, transparent 48%, var(--mcu) 48% 52%, transparent 52%),
+      linear-gradient(45deg, transparent 46%, var(--dcu) 46% 50%, transparent 50%);
+    opacity:0.15;
+  }
+  h1.title{
+    font-family:'Bangers', 'Archivo Black', sans-serif;
+    letter-spacing:1.5px;
+    font-size:clamp(2.4rem, 6vw, 4.4rem);
+    margin:0;
+    line-height:0.95;
+    position:relative;
+    text-shadow: 3px 3px 0 var(--mcu);
+  }
+  .subtitle{
+    font-size:0.95rem;
+    text-transform:uppercase;
+    letter-spacing:3px;
+    opacity:0.85;
+    margin-top:8px;
+    position:relative;
+  }
+
+  .stat-bar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-top:22px;
+    position:relative;
+  }
+  .stat-chip{
+    background:var(--paper);
+    color:var(--ink);
+    border:3px solid var(--paper);
+    padding:8px 14px;
+    font-weight:700;
+    font-size:0.85rem;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .stat-chip .num{
+    font-family:'Archivo Black', sans-serif;
+    font-size:1.15rem;
+  }
+  .overall-bar{
+    flex:1 1 220px;
+    min-width:220px;
+    background:#3a3a3a;
+    border:3px solid var(--paper);
+    height:16px;
+    position:relative;
+    align-self:center;
+  }
+  .overall-fill{
+    height:100%;
+    background:var(--gold);
+    width:0%;
+    transition:width .4s ease;
+  }
+
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  .controls input[type="text"]{
+    flex:1 1 240px;
+    padding:11px 14px;
+    border:3px solid var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:0.95rem;
+    background:#fff;
+  }
+  .controls button{
+    border:3px solid var(--ink);
+    background:#fff;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:0.85rem;
+    padding:10px 16px;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .controls button:hover{background:var(--ink); color:var(--paper);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(430px, 1fr));
+    gap:22px;
+  }
+
+  .universe{
+    border:4px solid var(--ink);
+    background:#fffdf8;
+    box-shadow:6px 6px 0 rgba(0,0,0,0.9);
+  }
+  .universe-head{
+    padding:16px 20px;
+    color:#fff;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .universe-head h2{
+    font-family:'Archivo Black', sans-serif;
+    font-size:1.15rem;
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  .universe-head .count{
+    font-size:0.8rem;
+    font-weight:600;
+    white-space:nowrap;
+    background:rgba(0,0,0,0.25);
+    padding:4px 10px;
+  }
+  .mcu-head{background:var(--mcu);}
+  .dcu-head{background:var(--dcu);}
+  .sony-head{background:var(--sony);}
+  .indie-head{background:var(--indie);}
+
+  .mini-bar{height:6px; background:rgba(255,255,255,0.35);}
+  .mini-fill{height:100%; background:#fff; width:0%; transition:width .3s ease;}
+
+  .universe-body{padding:6px 0 10px;}
+
+  .subhead{
+    font-family:'Archivo Black', sans-serif;
+    font-size:0.72rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:14px 20px 6px;
+    color:var(--ink);
+    border-top:2px dashed rgba(0,0,0,0.15);
+    margin-top:4px;
+  }
+  .subhead:first-child{border-top:none; margin-top:0;}
+  .subhead .tag{
+    font-size:0.65rem;
+    opacity:0.55;
+    font-family:'Space Grotesk', sans-serif;
+    text-transform:none;
+    letter-spacing:0;
+    display:block;
+    margin-top:2px;
+    font-weight:500;
+  }
+
+  ul.movie-list{list-style:none; margin:0; padding:0;}
+  .movie-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:7px 20px;
+    cursor:pointer;
+    border-bottom:1px solid rgba(0,0,0,0.06);
+    transition:background .15s ease;
+  }
+  .movie-item:hover{background:rgba(0,0,0,0.04);}
+  .movie-item.hidden{display:none;}
+
+  .box{
+    flex:0 0 20px;
+    height:20px;
+    border:2.5px solid var(--ink);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    line-height:1;
+  }
+  .movie-item.checked .box{background:var(--ink); color:var(--gold);}
+  .movie-item.checked .box::after{content:"✓"; font-weight:bold;}
+
+  .m-name{
+    font-weight:600;
+    font-size:0.92rem;
+    flex:1;
+  }
+  .movie-item.checked .m-name{text-decoration:line-through; opacity:0.5;}
+  .m-year{
+    font-size:0.8rem;
+    font-weight:600;
+    opacity:0.55;
+    font-variant-numeric:tabular-nums;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:36px;
+    font-size:0.8rem;
+    opacity:0.6;
+    letter-spacing:0.5px;
+  }
+
+  @media (max-width:520px){
+    .grid{grid-template-columns:1fr;}
+    header.hero{padding:24px 18px 20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1 class="title">ULTIMATE SUPERHERO<br>MOVIE WATCHLIST</h1>
+    <div class="subtitle">Every universe. One checklist. Tap to track.</div>
+    <div class="stat-bar">
+      <div class="stat-chip">Watched <span class="num" id="watchedCount">0</span> / <span class="num" id="totalCount">0</span></div>
+      <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="stat-chip"><span class="num" id="overallPct">0%</span></div>
+    </div>
+  </header>
+
+  <div id="storageNotice" style="display:none; border:3px solid var(--ink); background:#fff3cd; padding:10px 16px; margin-bottom:16px; font-size:0.85rem; font-weight:600;">
+    Heads up: this browser is blocking local storage (often private/incognito mode), so checkmarks won't be saved. Use "Copy progress" below before you leave, and "Load progress" to restore it next time.
+  </div>
+
+  <div class="controls">
+    <input type="text" id="searchBox" placeholder="Search a title...">
+    <button id="exportBtn">Copy progress</button>
+    <button id="importBtn">Load progress</button>
+    <button id="resetBtn">Reset all</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Progress is saved automatically on this device.</footer>
+</div>
+
+<script>
+const DATA = [
+  {
+    id:"mcu", name:"Marvel Cinematic Universe", cls:"mcu",
+    groups:[
+      {title:"Phase 1–3: The Infinity Saga", note:"2008–2019", movies:[
+        ["Iron Man",2008,true],["The Incredible Hulk",2008,false],["Iron Man 2",2010,true],
+        ["Thor",2011,false],["Captain America: First Avenger",2011,false],["The Avengers",2012,false],
+        ["Iron Man 3",2013,false],["Thor: The Dark World",2013,false],["Captain America: Winter Soldier",2014,false],
+        ["Guardians of the Galaxy",2014,false],["Avengers: Age of Ultron",2015,false],["Ant-Man",2015,false],
+        ["Captain America: Civil War",2016,false],["Doctor Strange",2016,false],["Guardians of the Galaxy Vol. 2",2017,false],
+        ["Spider-Man: Homecoming",2017,false],["Thor: Ragnarok",2017,false],["Black Panther",2018,false],
+        ["Avengers: Infinity War",2018,false],["Ant-Man and the Wasp",2018,false],["Captain Marvel",2019,false],
+        ["Avengers: Endgame",2019,false],["Spider-Man: Far From Home",2019,false]
+      ]},
+      {title:"Phase 4–6: Multiverse Saga & Beyond", note:"2021–2027", movies:[
+        ["Black Widow",2021,false],["Shang-Chi and the Legend of the Ten Rings",2021,false],["Eternals",2021,false],
+        ["Spider-Man: No Way Home",2021,false],["Doctor Strange in the Multiverse of Madness",2022,false],
+        ["Thor: Love and Thunder",2022,false],["Black Panther: Wakanda Forever",2022,false],
+        ["Ant-Man and the Wasp: Quantumania",2023,false],["Guardians of the Galaxy Vol. 3",2023,false],
+        ["The Marvels",2023,false],["Deadpool & Wolverine",2024,false],["Captain America: Brave New World",2025,false],
+        ["Thunderbolts*",2025,false],["Fantastic Four: First Steps",2025,false],["Spider-Man: Brand New Day",2026,false],
+        ["Avengers: Doomsday",2026,false],["Avengers: Secret Wars",2027,false]
+      ]}
+    ]
+  },
+  {
+    id:"dcu", name:"DC Extended Universe & DCU", cls:"dcu",
+    groups:[
+      {title:"DCEU Era", note:"2013–2023", movies:[
+        ["Man of Steel",2013,false],["Batman v Superman: Dawn of Justice",2016,false],["Suicide Squad",2016,false],
+        ["Wonder Woman",2017,false],["Justice League / Zack Snyder's Justice League",2017,false],["Aquaman",2018,false],
+        ["Shazam!",2019,false],["Birds of Prey",2020,false],["Wonder Woman 1984",2020,false],
+        ["The Suicide Squad",2021,false],["Black Adam",2022,false],["Shazam! Fury of the Gods",2023,false],
+        ["The Flash",2023,false],["Blue Beetle",2023,false],["Aquaman and the Lost Kingdom",2023,false]
+      ]},
+      {title:"Elseworlds & New DCU", note:"2019–2027", movies:[
+        ["Joker",2019,false],["The Batman",2022,false],["Joker: Folie à Deux",2024,false],
+        ["Superman",2025,false],["Supergirl: Woman of Tomorrow",2026,false],["The Batman – Part II",2027,false]
+      ]},
+      {title:"Superman Canon (Legacy)", note:"1951–2006", movies:[
+        ["Superman and the Mole Men",1951,false],["Superman: The Movie",1978,false],["Superman II",1980,false],
+        ["Superman III",1983,false],["Supergirl",1984,false],["Superman IV: Quest for Peace",1987,false],
+        ["Superman Returns",2006,false]
+      ]},
+      {title:"Batman Canon (Legacy)", note:"1966–2012", movies:[
+        ["Batman",1966,false],["Batman",1989,false],["Batman Returns",1992,false],["Batman Forever",1995,false],
+        ["Batman & Robin",1997,false],["Batman Begins",2005,false],["The Dark Knight",2008,false],
+        ["The Dark Knight Rises",2012,false]
+      ]},
+      {title:"Other DC & Animated", note:"1982–2022", movies:[
+        ["Swamp Thing",1982,false],["Return of Swamp Thing",1989,false],["Batman: Mask of the Phantasm",1993,false],
+        ["Steel",1997,false],["Catwoman",2004,false],["Constantine",2005,false],["Watchmen",2009,false],
+        ["Jonah Hex",2010,false],["Green Lantern",2011,false],["Teen Titans Go! To the Movies",2018,false],
+        ["DC League of Super-Pets",2022,false]
+      ]}
+    ]
+  },
+  {
+    id:"sony", name:"Spider-Man & Sony's Universe", cls:"sony",
+    groups:[
+      {title:"Sam Raimi Trilogy", note:"2002–2007", movies:[
+        ["Spider-Man",2002,true],["Spider-Man 2",2004,true],["Spider-Man 3",2007,true]
+      ]},
+      {title:"The Amazing Spider-Man Series", note:"2012–2014", movies:[
+        ["The Amazing Spider-Man",2012,true],["The Amazing Spider-Man 2",2014,true]
+      ]},
+      {title:"Sony Spinoffs & Animated", note:"2018–Upcoming", movies:[
+        ["Venom",2018,false],["Spider-Man: Into the Spider-Verse",2018,false],["Venom: Let There Be Carnage",2021,false],
+        ["Morbius",2022,false],["Spider-Man: Across the Spider-Verse",2023,false],["Madame Web",2024,false],
+        ["Venom: The Last Dance",2024,false],["Kraven the Hunter",2024,false],["Spider-Man: Beyond the Spider-Verse",null,false]
+      ]}
+    ]
+  },
+  {
+    id:"nonmcu", name:"Non-MCU Marvel Legacy", cls:"indie",
+    groups:[
+      {title:"X-Men Franchise", note:"2000–2020", movies:[
+        ["X-Men",2000,false],["X2",2003,false],["X-Men: The Last Stand",2006,false],["X-Men Origins: Wolverine",2009,false],
+        ["X-Men: First Class",2011,false],["The Wolverine",2013,false],["X-Men: Days of Future Past",2014,false],
+        ["Deadpool",2016,false],["X-Men: Apocalypse",2016,false],["Logan",2017,false],["Deadpool 2",2018,false],
+        ["Dark Phoenix",2019,false],["The New Mutants",2020,false]
+      ]},
+      {title:"Legacy Classics", note:"1986–2015", movies:[
+        ["Howard the Duck",1986,false],["The Punisher",1989,false],["Blade",1998,false],["Blade II",2002,false],
+        ["Daredevil",2003,false],["Hulk",2003,false],["The Punisher",2004,false],["Blade: Trinity",2004,false],
+        ["Elektra",2005,false],["Fantastic Four",2005,false],["Ghost Rider",2007,false],
+        ["Fantastic Four: Rise of the Silver Surfer",2007,false],["Punisher: War Zone",2008,false],
+        ["Ghost Rider: Spirit of Vengeance",2011,false],["Fantastic Four",2015,false]
+      ]}
+    ]
+  },
+  {
+    id:"indie", name:"Indie & Alternative Superheroes", cls:"indie",
+    groups:[
+      {title:"Cult Classics & Original Universes", note:"1984–2022", movies:[
+        ["The Toxic Avenger",1984,false],["Darkman",1990,false],["The Rocketeer",1991,false],["The Shadow",1994,false],
+        ["The Mask",1994,false],["The Crow",1994,false],["Judge Dredd",1995,false],["Spawn",1997,false],
+        ["Mystery Men",1999,false],["Unbreakable",2000,false],["League of Extraordinary Gentlemen",2003,false],
+        ["Hellboy",2004,false],["Hellboy II: The Golden Army",2008,false],["The Incredibles",2004,false],
+        ["Incredibles 2",2018,false],["Sky High",2005,false],["V for Vendetta",2005,false],["Hancock",2008,false],
+        ["Kick-Ass",2010,false],["Kick-Ass 2",2013,false],["Megamind",2010,false],["The Green Hornet",2011,false],
+        ["Chronicle",2012,false],["Dredd",2012,false],["Split",2016,false],["Glass",2019,false],
+        ["Hellboy",2019,false],["Brightburn",2019,false],["Samaritan",2022,false]
+      ]}
+    ]
+  }
+];
+
+const COLORS = {mcu:"var(--mcu)", dcu:"var(--dcu)", sony:"var(--sony)", indie:"var(--indie)"};
+
+let state = {};
+
+function movieKey(uniId, groupTitle, name, year){
+  return `${uniId}::${groupTitle}::${name}::${year}`;
+}
+
+const STORAGE_KEY = 'superhero-watchlist-state';
+let storageBroken = false;
+
+function showStorageNotice(){
+  const el = document.getElementById('storageNotice');
+  if(el) el.style.display = 'block';
+}
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) state = JSON.parse(raw);
+  }catch(e){
+    state = {};
+    storageBroken = true;
+    showStorageNotice();
+  }
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    if(!storageBroken){
+      storageBroken = true;
+      showStorageNotice();
+    }
+  }
+  return Promise.resolve();
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  let totalAll = 0, watchedAll = 0;
+
+  DATA.forEach(uni => {
+    let uniTotal = 0, uniWatched = 0;
+
+    const card = document.createElement('div');
+    card.className = 'universe';
+
+    const head = document.createElement('div');
+    head.className = `universe-head ${uni.cls}-head`;
+    head.innerHTML = `<h2>${uni.name}</h2><div class="count" data-uni="${uni.id}">0 / 0</div>`;
+    card.appendChild(head);
+
+    const miniBar = document.createElement('div');
+    miniBar.className = 'mini-bar';
+    const miniFill = document.createElement('div');
+    miniFill.className = 'mini-fill';
+    miniFill.id = `mini-${uni.id}`;
+    miniBar.appendChild(miniFill);
+    card.appendChild(miniBar);
+
+    const body = document.createElement('div');
+    body.className = 'universe-body';
+
+    uni.groups.forEach(group => {
+      const sh = document.createElement('div');
+      sh.className = 'subhead';
+      sh.innerHTML = `${group.title}<span class="tag">${group.note}</span>`;
+      body.appendChild(sh);
+
+      const list = document.createElement('ul');
+      list.className = 'movie-list';
+
+      group.movies.forEach(([name, year, seed]) => {
+        const key = movieKey(uni.id, group.title, name, year);
+        if(!(key in state)) state[key] = !!seed;
+        totalAll++; uniTotal++;
+        if(state[key]){ watchedAll++; uniWatched++; }
+
+        const li = document.createElement('li');
+        li.className = 'movie-item' + (state[key] ? ' checked' : '');
+        li.dataset.key = key;
+        li.dataset.search = name.toLowerCase();
+        li.innerHTML = `<div class="box"></div><div class="m-name">${name}</div><div class="m-year">${year ? year : 'TBA'}</div>`;
+        li.addEventListener('click', () => {
+          state[key] = !state[key];
+          li.classList.toggle('checked');
+          saveState();
+          updateCounts();
+        });
+        list.appendChild(li);
+      });
+
+      body.appendChild(list);
+    });
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  updateCounts();
+}
+
+function updateCounts(){
+  let totalAll = 0, watchedAll = 0;
+  DATA.forEach(uni => {
+    let uniTotal = 0, uniWatched = 0;
+    uni.groups.forEach(group => {
+      group.movies.forEach(([name, year]) => {
+        const key = movieKey(uni.id, group.title, name, year);
+        uniTotal++; totalAll++;
+        if(state[key]){ uniWatched++; watchedAll++; }
+      });
+    });
+    const countEl = document.querySelector(`.count[data-uni="${uni.id}"]`);
+    if(countEl) countEl.textContent = `${uniWatched} / ${uniTotal}`;
+    const fillEl = document.getElementById(`mini-${uni.id}`);
+    if(fillEl) fillEl.style.width = uniTotal ? `${(uniWatched/uniTotal*100).toFixed(0)}%` : '0%';
+  });
+
+  document.getElementById('watchedCount').textContent = watchedAll;
+  document.getElementById('totalCount').textContent = totalAll;
+  const pct = totalAll ? Math.round(watchedAll/totalAll*100) : 0;
+  document.getElementById('overallPct').textContent = `${pct}%`;
+  document.getElementById('overallFill').style.width = `${pct}%`;
+}
+
+document.getElementById('searchBox').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.movie-item').forEach(li => {
+    li.classList.toggle('hidden', q && !li.dataset.search.includes(q));
+  });
+  document.querySelectorAll('.subhead').forEach(sh => {
+    let node = sh.nextElementSibling;
+    let anyVisible = false;
+    if(node && node.classList.contains('movie-list')){
+      anyVisible = Array.from(node.children).some(li => !li.classList.contains('hidden'));
+    }
+    sh.style.display = q && !anyVisible ? 'none' : '';
+    if(node) node.style.display = q && !anyVisible ? 'none' : '';
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Reset all progress? This clears every checkmark.')){
+    Object.keys(state).forEach(k => state[k] = false);
+    saveState();
+    render();
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', async () => {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  try{
+    await navigator.clipboard.writeText(code);
+    alert('Progress code copied! Paste it somewhere safe (notes app, etc). Use "Load progress" to restore it later.');
+  }catch(e){
+    window.prompt('Copy this code and save it somewhere. Use "Load progress" to restore it later:', code);
+  }
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  const code = window.prompt('Paste your saved progress code:');
+  if(!code) return;
+  try{
+    const restored = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    state = restored;
+    saveState();
+    render();
+    alert('Progress restored!');
+  }catch(e){
+    alert('That code didn\'t look right — double-check you copied the whole thing.');
+  }
+});
+
+(async () => {
+  await loadState();
+  render();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
